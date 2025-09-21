@@ -1,0 +1,53 @@
+# "org" ensures this Service is used with the correct Serverless Framework Access Key.
+org: kevindc
+# "service" is the name of this project. This will also be added to your AWS resource names.
+service: kdcUTT-workshop-microservices
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-west-2
+  stage: dev
+  # enviroment variables 
+  environment: 
+    # Nombre de la tabla Dynamo
+    USERS_TABLE_DDB: UTT-sls-users
+    #región de AWS donde 
+    REGION_LAMDA: us-west-2
+    
+    iamRolesStatements:
+    - Effect: Allow
+    Action:
+      -dynamodb.Query
+      -dynamodb.Scan
+      -dynamodb.GetItemc
+      -dynamodb.PutItem
+      -dynamodb.UpdateItem
+      -dynamodb.DeleteItem
+
+plugins:
+  - serverless-offline # used for local execution
+
+functions:
+  getUsers:
+    handler: app/user/userHandler.getUsers
+    name: ${self:service}-{$self:provider.stage}-getUsers
+    description: Lamdda que tiene una lista de usuarios
+    tags:
+      ${self:custom.COMMON_TAGS_LIST}
+    events:
+      - http:
+          path: api/users
+          method: get
+
+custom:
+  COMMON_TAGS_LIST:
+    purpose: utt-workshop
+    env: ${self:provider.stage}
+
+#  hello:
+#    handler: handler.hello
+#    events:
+#      - httpApi:
+#          path: /hello
+#          method: get
